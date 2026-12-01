@@ -26,7 +26,7 @@ Each Gemini command reads its canonical spec from `agents/<name>/<name>.md` via 
 
 ---
 
-## Install — 4 steps
+## Install — 5 steps
 
 ### Step 1 — Install Gemini CLI
 
@@ -48,19 +48,32 @@ echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-### Step 3 — Prepare your case folder
+### Step 3 — Install Python & pandoc dependencies
+
+`pair_md_to_docx.sh` requires `pandoc`, `python3`, and `python-docx`:
+
+```bash
+# Install pandoc (macOS: brew install pandoc; Debian/Ubuntu: sudo apt install pandoc)
+pip install -r requirements.txt
+```
+
+### Step 4 — Prepare your case folder
 
 ```
 <case-folder>/
-├── family-config.md           ← advocate-supplied (required)
+├── family-config.md                 ← advocate-supplied (required)
 ├── laws/                            ← put required statute PDFs here
-└── <documents>.pdf                  ← case documents
+└── facts/
+    └── <documents>.pdf              ← case documents
 ```
 
-### Step 4 — Launch Gemini CLI from the plugin folder
+### Step 5 — Launch Gemini CLI from the plugin folder
+
+Set `CLAUDE_PLUGIN_ROOT` to the plugin repository root so `${CLAUDE_PLUGIN_ROOT}/skills/...` paths in canonical specs resolve:
 
 ```bash
 cd "indian-family-drafting"
+export CLAUDE_PLUGIN_ROOT="$PWD"
 gemini
 ```
 
@@ -72,18 +85,21 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 | Command | Stage | Output |
 |---|---|---|
-| `/reader <folder>` | 1 | `case-facts.md` |
-| `/format <folder>` | 2 | `format-shell.md` |
-| `/drafter <folder>` | 3 | `draft-v1.docx` |
-| `/verifier <folder>` | 4 | `verification-report.md` |
-| `/refiner <folder>` | 5 | `draft-v2.docx` |
-| `/overseer <folder>` | 6 | `opposing-notes.md` + `final-draft.docx` |
+| `/reader <folder>` | 1 | `case-facts.md` (`case-facts.docx` via `pair_md_to_docx.sh`) |
+| `/format <folder>` | 2 | `format-shell.md` (`format-shell.docx` via `pair_md_to_docx.sh`) |
+| `/drafter <folder>` | 3 | `draft-v1.md` + `draft-v1.docx` |
+| `/verifier <folder>` | 4 | `verification-report.md` (`verification-report.docx` via `pair_md_to_docx.sh`; reads `draft-v1.md`) |
+| `/refiner <folder>` | 5 | `draft-v2.md` + `draft-v2.docx` (reads `draft-v1.md`) |
+| `/overseer <folder>` | 6 | `opposing-notes.md` + `opposing-notes.docx` + `final-draft.md` + `final-draft.docx` (reads `draft-v2.md`) |
 | `/pipeline <folder>` | all | runs 6 sequentially |
 
 ---
 
 ## Privacy
 
+- Case documents you load are sent to the AI model you use (Gemini or Claude), and the model sees real names, numbers, and figures.
+- `[Placeholder]` labels in `case-facts.md` are a drafting aid, **not** a privacy control.
+- If confidentiality requires it, remove or mask client identifiers before loading documents (the separate `pseudonymisation-gateway` repository can be used by hand as an optional manual step).
 - ✅ **Gemini paid tier** → templates, study, public-record / consented matters
 - ✅ **Local Ollama** (via parent `ailawfirm-india` CLI) → real client matters under BCI Rule 17
 - ❌ **Gemini free tier** → never for client work

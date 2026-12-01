@@ -14,6 +14,7 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 ```yaml
 case_type_line: APPLICATION FOR RELIEFS UNDER THE PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT, 2005
 case_short_code: DV
+proceeding_designation_line: "CRIMINAL MISC. APPLICATION (DV ACT) NO. ___ OF 20__"
 statutory_opening: "APPLICATION UNDER SECTION 12 OF THE PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT, 2005 FOR ORDERS UNDER SECTIONS 18, 19, 20, 21, AND 22 OF THE SAID ACT"
 grounds_structure:
   - "1. The Applicant is an aggrieved person within the meaning of Section 2(a) of the DV Act, having been subjected to domestic violence by the Respondent(s)."
@@ -42,7 +43,13 @@ accompanying_applications:
 - **Domestic Incident Report** under Section 9 / Form I — if previously filed with the Protection Officer, must be annexed
 - **Mandatory respondents** — the DV Act permits action against male and (post-*Hiral P. Harsora v. Kusum Narottamdas Harsora (2016) 10 SCC 165*) female relatives of the male respondent within the shared household
 
+## Forum and cause-title
+
+- **Forum:** Judicial Magistrate of the First Class (JMFC) or Metropolitan Magistrate (MM) having jurisdiction under Section 27 of the DV Act 2005 (e.g., `IN THE COURT OF THE JUDICIAL MAGISTRATE FIRST CLASS / METROPOLITAN MAGISTRATE AT [PLACE]`).
+- **Party labels:** Use `AGGRIEVED PERSON / APPLICANT` and `RESPONDENT(S)` (rather than HMA/SMA `PETITIONER`).
+- **Reconciliation:** Section 9 of the Family Courts Act 1984 does not apply as a threshold bar before a Magistrate under Section 12 DV Act; counselling under Section 14 DV Act is discretionary.
+
 ## Cross-statute interaction
 
-- DV Act maintenance (Section 20) is concurrent with Section 125 BNSS maintenance — the Applicant may seek either or both, with credit for amounts received under the other.
+- DV Act maintenance (Section 20) is concurrent with Section 144 BNSS (formerly Section 125 CrPC) maintenance — the Applicant may seek either or both, with credit for amounts received under the other.
 - DV Act remedies are concurrent with HMA / SMA / IDA matrimonial remedies — filing under DV does not preclude divorce or other matrimonial petitions.

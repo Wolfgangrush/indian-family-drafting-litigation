@@ -65,7 +65,7 @@ One of (per the applicable personal law):
 ## Prior proceedings
 
 - DV Act application — case number, status, outcome
-- Section 125 BNSS / Section 125 CrPC application — case number, status, outcome
+- Section 144 BNSS / Section 125 CrPC application — case number, status, outcome
 - Section 24 HMA / Section 36 SMA interim maintenance — case number, status, outcome
 - Mediation report (if any)
 - Police complaint (if any) — FIR number, status

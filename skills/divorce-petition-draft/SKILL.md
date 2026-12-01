@@ -14,7 +14,15 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 ```yaml
 case_type_line: PETITION FOR DISSOLUTION OF MARRIAGE BY DECREE OF DIVORCE
 case_short_code: DIVORCE
-proceeding_designation_line: "HMA PETITION NO. ___ OF 20__" | "SMA PETITION NO. ___ OF 20__" | "M.P. NO. ___ OF 20__" (per family-config)
+proceeding_designation_line:
+  HMA: "HMA PETITION NO. ___ OF 20__"
+  HMA_mutual: "HMA PETITION NO. ___ OF 20__"
+  SMA: "SMA PETITION NO. ___ OF 20__"
+  SMA_mutual: "SMA PETITION NO. ___ OF 20__"
+  IDA: "DIVORCE PETITION NO. ___ OF 20__"
+  IDA_mutual: "DIVORCE PETITION NO. ___ OF 20__"
+  Parsi: "PARSI MATRIMONIAL SUIT NO. ___ OF 20__"
+  Muslim_DMMA: "MATRIMONIAL PETITION NO. ___ OF 20__"
 statutory_opening:
   HMA: "PETITION UNDER SECTION 13(1) OF THE HINDU MARRIAGE ACT, 1955 FOR DISSOLUTION OF MARRIAGE BY DECREE OF DIVORCE"
   HMA_mutual: "PETITION UNDER SECTION 13B OF THE HINDU MARRIAGE ACT, 1955 FOR DISSOLUTION OF MARRIAGE BY MUTUAL CONSENT"
@@ -27,7 +35,7 @@ statutory_opening:
 grounds_structure:
   - "1. The Petitioner has been treated with cruelty by the Respondent / has been deserted by the Respondent / has been subjected to adultery / [other ground per applicable personal law]."
   - "2. The cruelty / desertion / adultery / [other ground] is established by the events narrated in paragraphs ___ to ___ above."
-  - "3. The marriage between the parties has, in any event, irretrievably broken down within the meaning of [Shilpa Sailesh v. Varun Sreenivasan]."
+  - "3. (Supporting factual context only — NOT an independent statutory ground before a Family Court or District Court:) Prolonged separation and breakdown of the matrimonial relationship corroborate the statutory ground pleaded above. Note: dissolution on the standalone ground of irretrievable breakdown of marriage lies only under Article 142 of the Constitution before the Supreme Court (Shilpa Sailesh v. Varun Sreenivasan), not before a Family Court or District Court under HMA Section 13, SMA Section 27, or IDA Section 10."
 primary_relief_clauses:
   - "(a) Decree of divorce dissolving the marriage between the Petitioner and the Respondent;"
   - "(b) Custody of the minor child(ren) of the marriage be granted to the Petitioner / Respondent, with [visitation / vacation arrangements per the welfare-of-child principle];"
@@ -43,7 +51,7 @@ typical_annexure_order:
   - "B: Birth certificates of children"
   - "C: Documentary evidence of cruelty / desertion / adultery (medical records, police complaints, communications, etc.)"
   - "D: Income / financial-disclosure documents (Rajnesh v. Neha affidavit)"
-  - "E: Prior proceedings (DV Act / Section 125 BNSS / etc.)"
+  - "E: Prior proceedings (DV Act / Section 144 BNSS / Section 125 CrPC / etc.)"
 ```
 
 ## Facts the skill asks for
@@ -55,7 +63,7 @@ See `format-from-user.md` for the full intake questionnaire. In summary:
 - Cohabitation chronology
 - Children of the marriage
 - The ground invoked (cruelty / desertion / adultery / mutual consent / etc.) + the facts establishing it
-- Prior proceedings (DV Act, Section 125 BNSS, mediation, police complaints)
+- Prior proceedings (DV Act, Section 144 BNSS / Section 125 CrPC, mediation, police complaints)
 - Income / financial-disclosure data (mandatory under *Rajnesh v. Neha (2021) 2 SCC 324*)
 - Property held by each party (matrimonial home, streedhan, jointly-acquired assets)
 

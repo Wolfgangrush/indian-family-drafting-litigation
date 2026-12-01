@@ -13,17 +13,17 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
 ```
 1. CAUSE TITLE
    {{family_config.court_designation}}
+   (e.g. Family Court under FCA 1984 / District Court / Judicial Magistrate First Class or Metropolitan Magistrate for DV Act Section 12 & Section 144 BNSS)
    {{case_type.proceeding_designation_line}} (e.g. "PETITION NO. ___ OF 20__")
    IN THE MATTER OF:
-   [Petitioner's full name, age, occupation, address]                ... PETITIONER
+   [Petitioner's / Aggrieved Person's full name, age, occupation, address]  ... PETITIONER / AGGRIEVED PERSON
                                        Versus
-   [Respondent's full name, age, occupation, address]               ... RESPONDENT
+   [Respondent's full name, age, occupation, address]                      ... RESPONDENT
 
 2. STATUTORY OPENING
-   PETITION UNDER {{case_type.statutory_opening_clause}}
-   (e.g. "SECTION 13(1)(ia) OF THE HINDU MARRIAGE ACT, 1955 FOR
-   DISSOLUTION OF MARRIAGE BY DECREE OF DIVORCE ON THE GROUND OF
-   CRUELTY")
+   {{case_type.statutory_opening}}
+   (e.g. "PETITION UNDER SECTION 13(1)(ia) OF THE HINDU MARRIAGE ACT, 1955 FOR
+   DISSOLUTION OF MARRIAGE BY DECREE OF DIVORCE ON THE GROUND OF CRUELTY")
 
 3. PRELUDE / SALUTATION
    MOST RESPECTFULLY SHEWETH:
@@ -35,13 +35,14 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
    Christian religious ceremony / Muslim Nikah / Parsi Marriage and
    Divorce Act ceremony — as applicable].
 
-5. MARRIAGE PARTICULARS
-   - Date of marriage
-   - Place of marriage
+5. MARRIAGE PARTICULARS (or DOMESTIC RELATIONSHIP / SHARED HOUSEHOLD PARTICULARS for DV Act)
+   - Date of marriage (or date/nature of Section 2(f) DV Act domestic relationship)
+   - Place of marriage (or shared household address under Section 2(s) DV Act)
    - Form of marriage (rites / registration)
    - Witnesses (where solemnised)
    - Marriage registration particulars (if registered)
    - Children of the marriage (names, DOBs, current custody position)
+   - Domestic Incident Report (DIR) under Section 9 / Form I (for DV Act applications, if filed)
 
 6. DOMESTIC CHRONOLOGY
    - Date of commencement of cohabitation
@@ -66,7 +67,7 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
 
 9. PRIOR PROCEEDINGS
    - DV Act proceedings (if any)
-   - Section 125 BNSS proceedings (if any)
+   - Section 144 BNSS / Section 125 CrPC proceedings (if any)
    - Mediation reports (if any)
    - Police complaints (if any)
    - Prior matrimonial proceedings (if any)
@@ -82,6 +83,9 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
     [For District Courts in States without Family Courts:] The
     Petitioner is willing to participate in any ADR process the Court
     may refer the matter to (Section 89 CPC).
+    [For DV Act Section 12 / Section 144 BNSS applications before JMFC / MM:]
+    Section 9 FCA does not apply as a threshold bar; reference to
+    counselling under Section 14 DV Act is discretionary with the Magistrate.
 
 12. PRAYER
     {{case_type.primary_relief_clauses}}
@@ -141,7 +145,7 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
 - Hindu Minority and Guardianship Act 1956
 - Guardians and Wards Act 1890
 - Protection of Women from Domestic Violence Act 2005
-- Section 125 BNSS 2023 (formerly Section 125 CrPC 1973)
+- Section 144 BNSS 2023 (formerly Section 125 CrPC 1973)
 - Maintenance and Welfare of Parents and Senior Citizens Act 2007
 - Juvenile Justice (Care and Protection of Children) Act 2015 (for adoption)
 
@@ -150,12 +154,12 @@ This base skill defines the **structural shape** of any family-law pleading. Cas
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_family_pleading_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_family_pleading_base/reference.docx` — pre-customised with locked Word styles matching the standard Indian Family-Court pleading convention (override via `<case-folder>/reference.docx` where State Family Court Rules prescribe different margins or spacing):
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
 - **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
+- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`MARRIAGE PARTICULARS`, `JURISDICTION`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`PETITION UNDER SECTION 13(1)(ia) OF THE HINDU MARRIAGE ACT, 1955 …`)
 - **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
 - **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
 
@@ -196,6 +200,6 @@ INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markd
 
 ### Pipeline-optionality (advocate-cost discipline)
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (`Reader → Format → Drafter → Verifier → Refiner → Overseer`) is the **recommended standard workflow** for filing-grade pleadings, because `Verifier` is the anti-hallucination check and `Refiner` polishes register and replaces any `[Petitioner]`/`[Respondent]` drafting placeholders with real party names.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+If an advocate stops early after Stage 3 (`Drafter`) to conserve tokens (~280K tokens vs ~600K tokens for all 6 stages), `draft-v1.docx` is an **unverified initial draft** that has not passed `Verifier` and retains any `[Petitioner]`/`[Respondent]`/`[Minor-Child-1]` placeholders until `Refiner` or manual completion. The advocate MUST independently verify every fact, citation, computation, and party name before relying on or filing `draft-v1`.

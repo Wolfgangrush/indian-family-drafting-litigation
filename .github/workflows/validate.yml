@@ -11,22 +11,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate plugin.json schema
+      - name: Validate plugin.json schema and version sync
         run: |
-          python3 -c "
-          import json, sys
-          with open(\"./.claude-plugin/plugin.json\") as f:
+          python3 - <<'EOF'
+          import json, re, sys
+          with open("./.claude-plugin/plugin.json", encoding="utf-8") as f:
               p = json.load(f)
           errors = []
-          required_keys = [\"name\", \"version\", \"description\"]
-          for k in required_keys:
+          for k in ("name", "version", "description"):
               if k not in p:
-                  errors.append(f\"Missing required key: {k}\")
-          if \"repository\" in p and not isinstance(p[\"repository\"], str):
-              errors.append(f\"repository field must be string, got {type(p[\"repository\"]).__name__}\")
+                  errors.append(f"Missing required key: {k}")
+          if "repository" in p and not isinstance(p["repository"], str):
+              errors.append(f"repository field must be string, got {type(p['repository']).__name__}")
+          with open("./CHANGELOG.md", encoding="utf-8") as f:
+              m = re.search(r"^## \[([^\]]+)\]", f.read(), re.MULTILINE)
+          if not m:
+              errors.append("No version heading found in CHANGELOG.md")
+          elif m.group(1) != p.get("version"):
+              errors.append(f"Version mismatch: plugin.json={p.get('version')} vs CHANGELOG.md={m.group(1)}")
           if errors:
-              print(\"\n\".join(errors))
+              print("\n".join(errors))
               sys.exit(1)
-          print(f\"✔ plugin.json valid: {p[\"name\"]}@{p[\"version\"]}\")
-          "
+          print(f"OK plugin.json valid and synced: {p['name']}@{p['version']}")
+          EOF
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies (pandoc + Python packages)
+        run: |
+          sudo apt-get update && sudo apt-get install -y pandoc
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt pytest ruff==0.15.22
+      - name: Lint Python files with ruff
+        run: ruff check skills/ tests/
+      - name: Run pytest suite
+        run: pytest -v tests/
 
