@@ -24,7 +24,7 @@
 >
 > This software generates assistive drafts and suggestions only. Every legal claim, citation, statute reference, procedural step, deadline calculation, and ground of relief must be independently verified by a qualified human practitioner before filing, advising a client, or relying on the output. The publisher accepts no liability for outputs used without verification.
 
-> 🛡️ **Privacy primitive — Reader agent invokes the gateway:** This drafting plugin's **Reader agent** (the first agent in the 6-agent pipeline) calls [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) (MIT · wolfgang_rush) on the user's case folder BEFORE any cloud-LLM call. Real client names · government IDs · case numbers · phone numbers · currency amounts are replaced with placeholders (`[PERSON_1]` · `[AADHAAR_1]` · `[CASE_NO_1]` · etc.) in a session-scoped in-memory token map that never touches disk. Downstream agents (Format · Drafter · Verifier · Refiner) work entirely on the sanitized text. The **Overseer agent** (the final agent) calls `desanitize()` to restore real values in the final pleading before it reaches the file system. Cloud LLM vendors never see your client's real PII.
+> ⚠️ **Data visibility & confidentiality:** Case documents you load into a session are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures present in those files. Any `[Petitioner]`, `[Respondent]`, `[Minor-Child-1]`, and similar `[Placeholder]` labels in `case-facts.md` are a **drafting aid**, **not** a privacy control (every agent in the pipeline reads `case-facts.md`). If client confidentiality requires hiding real identifiers from the model, remove or mask client identifiers before loading documents into the case folder — the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository can be used by hand for that as an optional manual step.
 
 
 ## 🚀 Install — wolfgang_rush marketplace
@@ -53,7 +53,7 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 5. [Installation](#installation) — Claude Desktop application
 6. [Your first family-law pleading — step-by-step walkthrough](#your-first-family-law-pleading)
 7. [The `family-config.md` file — how personal-law and forum customisation works](#the-family-configmd-file)
-8. [Privacy firewall — extra discipline for family-law content](#privacy-firewall--extra-discipline-for-family-law-content)
+8. [Data visibility and confidentiality — extra discipline for family-law content](#data-visibility-and-confidentiality--extra-discipline-for-family-law-content)
 9. [Why MIT License](#why-mit-license)
 10. [Sibling plugins](#sibling-plugins)
 11. [Why this exists](#why-this-exists)
@@ -73,11 +73,11 @@ This plugin lets an Indian advocate, sitting inside the Claude Desktop applicati
 
 The pipeline is six agents running in sequence:
 
-1. **Reader** — extracts facts from the case folder with a per-document audit log, identifies annexure candidates, and **applies the family-law privacy firewall** (every party name, every minor's name, every intimate-partner detail substituted with a structural placeholder before any downstream AI processing — the mapping back to real names is kept locally on the user's machine in the header of `case-facts.md`).
+1. **Reader** — extracts facts from the case folder into `case-facts.md` with a per-document audit log and identifies annexure candidates. Any `[Petitioner]` / `[Respondent]` / `[Minor-Child-1]` labels used in `case-facts.md` are a drafting aid only, **not** a privacy control — case documents you load and `case-facts.md` are sent to the AI model, which sees real names, numbers, and figures unless you mask them before loading.
 2. **Format** — loads the case-type skill template (e.g. `divorce-petition-draft`, `dv-act-application-draft`), reads the user's `family-config.md`, and substitutes the personal-law-specific statutory opening, court designation, applicable-section citations, and verification form into a `format-shell.md` ready for the Drafter.
 3. **Drafter** — writes the actual narrative — marriage particulars, domestic chronology, grievance events, Grounds per the case-type structure, Prayer, Reconciliation / ADR averment, Verification, Supporting Affidavit, List of Documents, and any accompanying application that the facts require. Outputs `draft-v1.docx` and `draft-v1.md`.
 4. **Verifier** — anti-hallucination firewall. Compares every fact in the draft against the Reader's extracted `case-facts.md`. Flags fabricated dates (marriage / separation / DV-event dates that do not trace), mis-cited sections, orphan annexure markers, unsupported assertions, **hallucinated case citations** (especially headline family-law cases — *Shilpa Sailesh v. Varun Sreenivasan*, *Rajnesh v. Neha*, *Indra Sarma v. V.K.V. Sarma*, *Satish Chander Ahuja v. Sneha Ahuja*, *Gaurav Nagpal v. Sumedha Nagpal*, *Joseph Shine v. Union of India* — whose accompanying year / volume / SCC-page reference is the most-frequently-mis-remembered detail), the *Rajnesh v. Neha* maintenance computation cross-foot, the **personal-law applicability check**, and **Section 7 Family Courts Act jurisdictional sanity**.
-5. **Refiner** — applies Verifier flags, polishes language to Family-Court formal register, enforces State-specific Family-Court Rules formatting per the `family-config.md`, strips AI-style markers, and re-substitutes real party names from the privacy-firewall mapping into the final `.docx` (strictly on the user's local machine — the underlying AI never holds the real names).
+5. **Refiner** — applies Verifier flags, polishes language to Family-Court formal register, enforces State-specific Family-Court Rules formatting per the `family-config.md`, strips AI-style markers, and replaces any `[Petitioner]` / `[Respondent]` / `[Minor-Child-1]` drafting placeholders with the real names from `case-facts.md` into the final `.docx` (leaving any identifiers you pre-masked before loading intact).
 6. **Overseer** — reads the polished draft with an opposing-counsel lens. Flags weak prayers, contradictory facts, attackable defects in the Grounds, gaps in the chronology, jurisdictional vulnerabilities, maintenance computation weak spots, custody-position vulnerabilities, Section 9 FCA reconciliation-clause omission, DV-Act element check (`domestic relationship` / `shared household` under Sections 2(f) / 2(s) DV Act), and missing limbs of argument.
 
 The output is what an advocate would file before a Family Court / District Court exercising matrimonial jurisdiction. **Not a template. Not a checklist. A pleading.**
@@ -146,7 +146,7 @@ The plugin ships **eight case-type skills**, each grounded in the statutory auth
 
 ### Shared infrastructure skills
 
-- **`_drafting_common`** — anti-pollution rules, family-law-specific privacy firewall, AI-style-marker blacklist, citation discipline, personal-law applicability discipline, Family Courts Act Section 9 reconciliation discipline.
+- **`_drafting_common`** — anti-pollution rules, drafting-placeholder discipline (noting placeholders are a drafting aid, not a privacy control), AI-style-marker blacklist, citation discipline, personal-law applicability discipline, Family Courts Act Section 9 reconciliation discipline.
 - **`_family_pleading_base`** — universal Family-Court / matrimonial-jurisdiction pleading skeleton (Cause Title, Parties, Statutory Opening, Marriage Particulars, Domestic Chronology, Grievance Narrative, Jurisdiction, Prior Proceedings, Grounds, Reconciliation/ADR, Prayer, Verification, Supporting Affidavit, List of Documents, Advocate's Signature, Accompanying Applications) — reads State + personal-law overlay from the user's `family-config.md`.
 
 ---
@@ -157,11 +157,11 @@ The plugin is built on the **Anthropic Agent SDK** convention — six markdown a
 
 | Agent | What it reads | What it writes | Key family-law specialisation |
 |---|---|---|---|
-| **`reader`** | Every file in the case folder + the case-type skill's `case-facts-questions.md` | `case-facts.md` with per-document audit log + `annexure-candidates.md` + `missing-laws.md` (halts pipeline if any required statute is missing) | Privacy firewall — substitutes every party name, minor's name, intimate-partner detail with placeholders before downstream AI processing; mapping stored locally only |
+| **`reader`** | Every file in the case folder + the case-type skill's `case-facts-questions.md` | `case-facts.md` with per-document audit log + `annexure-candidates.md` + `missing-laws.md` (halts pipeline if any required statute is missing) | Extracts structured facts; `[Placeholder]` labels in `case-facts.md` are a drafting aid only, not a privacy control (the AI model sees real values unless pre-masked) |
 | **`format`** | `case-facts.md` + `family-config.md` + case-type SKILL.md + `_family_pleading_base` | `format-shell.md` — case-type template with personal-law statutory opening, court designation, applicable-section citations, verification form pre-substituted | Personal-law-aware substitution (HMA / SMA / IDA / Parsi / Muslim PL / FCA-1984 / DV Act) |
 | **`drafter`** | `case-facts.md` + `format-shell.md` + case-type SKILL.md + `_family_pleading_base` + law PDFs | `draft-v1.md` + `draft-v1.docx` — Main Pleading + Supporting Affidavit + List of Documents + Accompanying Applications | Family-Court formal register, *Rajnesh v. Neha* maintenance framework, Section 9 FCA reconciliation averment, *Satish Chander Ahuja* shared-household understanding |
 | **`verifier`** | `draft-v1.md` + `case-facts.md` + `family-config.md` + law PDFs | `verification-report.md` flagging fabrications, mis-citations, orphan markers, unsupported assertions, hallucinated case citations, *Rajnesh v. Neha* computation cross-foot, personal-law applicability check, Section 7 FCA jurisdictional sanity | Citation discipline (the headline family-law cases — *Shilpa Sailesh*, *Indra Sarma*, *Satish Chander Ahuja*, *Rajnesh v. Neha*, *Gaurav Nagpal*, *Joseph Shine* — are the most-mis-remembered by AI) |
-| **`refiner`** | `draft-v1.md` + `verification-report.md` + `family-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Family-Court Rules formatting per State + privacy-firewall reversal (real names re-substituted from local mapping into final `.docx`) |
+| **`refiner`** | `draft-v1.md` + `verification-report.md` + `family-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Family-Court Rules formatting per State + replaces any `[Placeholder]` drafting labels with real names from `case-facts.md` (preserving pre-masked inputs) |
 | **`overseer`** | `draft-v2.md` + `case-facts.md` + `family-config.md` | `opposing-notes.md` + `final-draft.docx` | Opposing-counsel critique with family-law-specific attack vectors: chronology gaps, jurisdiction vulnerabilities, maintenance weak spots, custody attackable points, DV-Act element omissions, Section 9 FCA reconciliation omission |
 
 ---
@@ -256,7 +256,7 @@ In the Claude Desktop application, point Claude at the case folder using the app
 draft divorce
 ```
 
-The Reader will walk every file, write `case-facts.md` with marriage chronology, identify EXHIBIT slots, apply the privacy firewall (party names replaced with `[Petitioner]` / `[Respondent]` / `[Minor-Child-1]` etc.), and halt if any required law PDF is missing.
+The Reader will walk every file, write `case-facts.md` with marriage chronology (optionally using `[Petitioner]` / `[Respondent]` / `[Minor-Child-1]` drafting placeholders, which are a drafting aid and **not** a privacy control), identify EXHIBIT slots, and halt if any required law PDF is missing.
 
 Verify `case-facts.md`. Save.
 
@@ -266,7 +266,7 @@ Verify `case-facts.md`. Save.
 
 - `draft-v1.docx` — initial draft
 - `verification-report.md` — Verifier flags
-- `draft-v2.docx` — Refiner output (real party names re-substituted here from local mapping)
+- `draft-v2.docx` — Refiner output (any `[Petitioner]` / `[Respondent]` drafting placeholders substituted with real names from `case-facts.md`, preserving pre-masked inputs)
 - `opposing-notes.md` — Overseer critique
 - `final-draft.docx` — for your review
 
@@ -300,19 +300,17 @@ The Format agent reads this file and pre-substitutes every personal-law-specific
 
 ---
 
-## Privacy firewall — extra discipline for family-law content
+## Data visibility and confidentiality — extra discipline for family-law content
 
-Family-law cases routinely contain the **most sensitive personal data** the plugin will encounter — minor children's names and DOBs, intimate-partner conduct allegations, mental-health disclosures, financial disclosures of both spouses, religious affiliation, and (in DV Act matters) shared-household particulars including the conduct of the respondent's relatives. The plugin's privacy discipline is therefore **stricter** for family-law than for any sibling plugin.
+Family-law cases routinely contain the **most sensitive personal data** the plugin will encounter — minor children's names and DOBs, intimate-partner conduct allegations, mental-health disclosures, financial disclosures of both spouses, religious affiliation, and (in DV Act matters) shared-household particulars including the conduct of the respondent's relatives.
 
-The discipline (declared in `_drafting_common`):
+What actually happens with your data (see also `PRIVACY.md` and `_drafting_common`):
 
-1. **Reader** substitutes every party name, every minor's name, every intimate-partner detail with structural placeholders before any downstream AI processing.
-2. The placeholder → real-name mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate only on the placeholder-substituted content. The underlying AI runtime never holds the real names.
-4. **Refiner** is the only agent that re-substitutes real names into the final `.docx`, strictly on the user's local machine, by reading the local-only mapping.
-5. The `.gitignore` explicitly excludes `case-facts.md` so it cannot be committed accidentally.
-
-**This is structural, not optional.** The plugin will not produce a final draft with real party names visible to the AI runtime; the real names appear in the final `.docx` only via the Refiner's local re-substitution step.
+1. **Case documents you load are sent to the AI model you use (Claude or Gemini)**, and the model sees real names, numbers, and figures present in those files and in `case-facts.md`. This plugin does not automatically pseudonymise documents or run an offline/local-only firewall.
+2. Any `[Petitioner]`, `[Respondent]`, `[Minor-Child-1]`, and similar `[Placeholder]` labels in `case-facts.md` are a **drafting aid**, **not** a privacy control — every agent in the pipeline reads `case-facts.md`.
+3. **If confidentiality requires hiding client identifiers from the model**, remove or mask client identifiers before loading documents into the case folder. The separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository can be used by hand for that as an optional manual step.
+4. **Refiner** replaces any `[Placeholder]` labels with the corresponding values from `case-facts.md` when generating `draft-v2` (leaving any tokens you pre-masked intact).
+5. The `.gitignore` excludes case-folder artifacts (`case-facts.*`, `draft-v*.*`, `final-draft.*`, `family-config.md`, `facts/`, etc.) to prevent accidental git commits; it does not prevent transmission to the AI model.
 
 ---
 
@@ -367,7 +365,7 @@ Each plugin can be installed independently, each plugin's Rule 36 firewall is na
 
 Family-law practice in India sits at the intersection of multiple personal-law regimes, multiple procedural statutes (Family Courts Act, CPC, BNSS, DV Act, JJ Act), and multiple forum architectures (Family Courts in some States, District Courts in others). Generic AI tools do not understand this matrix; they conflate HMA with SMA, mis-cite headline cases that every senior matrimonial lawyer knows by heart, miss the Section 9 Family Courts Act reconciliation clause, and produce drafts that read superficially correct but fail at the threshold scrutiny of a Family-Court Judge or a District Judge exercising matrimonial jurisdiction.
 
-Family-law is also the practice area where **client confidentiality is most acute** — minor children, intimate-partner conduct, mental-health disclosures, domestic-violence allegations, religion-based grounds. The plugin's privacy firewall is structural, not optional: real names never leave the user's machine, and the underlying AI runtime never sees them.
+Family-law is also the practice area where **client confidentiality is most acute** — minor children, intimate-partner conduct, mental-health disclosures, domestic-violence allegations, religion-based grounds. Because case documents loaded into a session are sent to the AI model you use (Claude or Gemini) and the model sees real names, numbers, and figures, advocates handling sensitive matters should remove or mask client identifiers before loading documents if confidentiality requires it (the separate `pseudonymisation-gateway` repository can be used by hand as an optional manual step).
 
 This plugin opens that door. Personal-law regimes and States are supported via `family-config.md`.
 
@@ -375,7 +373,7 @@ This plugin opens that door. Personal-law regimes and States are supported via `
 
 ## Roadmap
 
-- [x] **v0.1.0-alpha (current)** — six-agent pipeline + universal family pleading base + 8 case-type skill scaffolds (divorce / JS / RCR / nullity / maintenance / custody / DV / adoption) + family-law privacy firewall + personal-law applicability discipline + Section 9 FCA reconciliation discipline
+- [x] **v0.1.0-alpha (current)** — six-agent pipeline + universal family pleading base + 8 case-type skill scaffolds (divorce / JS / RCR / nullity / maintenance / custody / DV / adoption) + drafting-placeholder discipline + personal-law applicability discipline + Section 9 FCA reconciliation discipline
 - [ ] **v0.1.x** — bug fixes, language-register polish, citation-discipline refinements, family-config refinements driven by user feedback
 - [ ] **v0.x onward** — case-type coverage deepening across personal-law regimes (HMA / SMA / IDA / Parsi / Muslim Personal Law), State-specific Family-Court Rules calibration, adoption (HAMA + JJ Act + Adoption Regulations 2022) expansion, international parental child-removal scenarios, and senior-citizen maintenance under MWPSC Act 2007 — as the community contributes
 - [ ] **v1.0.0** — Stable release with community-validated coverage across all personal-law regimes and all State Family-Court Rules
